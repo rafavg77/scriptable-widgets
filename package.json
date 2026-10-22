@@ -1,0 +1,21 @@
+{
+  "name": "scriptable-widgets",
+  "version": "1.0.0",
+  "description": "Collection of beautifully designed, standalone iOS widgets for Scriptable",
+  "main": "widgets/ChristmasCountdown.js",
+  "scripts": {
+    "test": "node --test test/test_countdown.mjs",
+    "lint": "node --check widgets/*.js"
+  },
+  "keywords": [
+    "scriptable",
+    "ios",
+    "widget",
+    "ios-widget",
+    "christmas",
+    "countdown"
+  ],
+  "author": "Rafael Vázquez",
+  "license": "MIT",
+  "type": "module"
+}
