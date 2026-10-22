@@ -164,36 +164,13 @@ function getChristmasCountdown() {
 // DRAWING HELPERS (SNOWFLAKES & PROGRESS BARS)
 // ============================================================================
 
-function createBackgroundWithSnow(width, height) {
+function createSnowOverlay(width, height) {
   const ctx = new DrawContext();
   ctx.size = new Size(width, height);
-  ctx.opaque = true;
+  ctx.opaque = false;
   ctx.respectScreenScale = true;
 
-  // 1. Draw smooth vertical gradient
-  // Draw base background
-  ctx.setFillColor(THEME.bgGradientTop);
-  ctx.fillRect(new Rect(0, 0, width, height));
-
-  // Gradient transition steps
-  const steps = 30;
-  for (let i = 0; i < steps; i++) {
-    const ratio = i / steps;
-    const y = ratio * height;
-    const h = height / steps + 1;
-    // Blend colors
-    ctx.setFillColor(new Color(
-      THEME.bgGradientBottom.red,
-      THEME.bgGradientBottom.green,
-      THEME.bgGradientBottom.blue,
-      ratio * 0.95
-    ));
-    ctx.fillRect(new Rect(0, y, width, h));
-  }
-
-  // 2. Draw twinkling snowflakes if enabled
   if (CONFIG.drawSnowflakes) {
-    // Deterministic pseudo-random seed based on current hour
     const d = new Date();
     let seed = d.getDate() * 100 + d.getHours();
 
@@ -208,7 +185,7 @@ function createBackgroundWithSnow(width, height) {
       const radius = 1.0 + pseudoRandom() * 2.6;
       const alpha = 0.25 + pseudoRandom() * 0.55;
 
-      ctx.setFillColor(new Color(1, 1, 1, alpha));
+      ctx.setFillColor(new Color("#FFFFFF", alpha));
       ctx.fillEllipse(new Rect(x - radius, y - radius, radius * 2, radius * 2));
     }
   }
@@ -250,12 +227,22 @@ function createWidget(data) {
   const w = new ListWidget();
   w.url = "scriptable:///run?scriptName=" + encodeURIComponent(Script.name() || "Christmas Countdown");
 
+  // Native hardware-accelerated linear gradient background
+  const gradient = new LinearGradient();
+  gradient.colors = [THEME.bgGradientTop, THEME.bgGradientBottom];
+  gradient.locations = [0.0, 1.0];
+  gradient.startPoint = new Point(0, 0);
+  gradient.endPoint = new Point(0, 1);
+  w.backgroundGradient = gradient;
+
   const family = config.widgetFamily || "medium";
 
-  // Approximate dimensions for rendering background canvas
-  const canvasWidth = family === "small" ? 320 : family === "medium" ? 680 : 680;
-  const canvasHeight = family === "small" ? 320 : family === "medium" ? 320 : 680;
-  w.backgroundImage = createBackgroundWithSnow(canvasWidth, canvasHeight);
+  // Overlay glowing snowflakes
+  if (CONFIG.drawSnowflakes) {
+    const canvasWidth = family === "small" ? 320 : 680;
+    const canvasHeight = family === "small" ? 320 : family === "large" ? 680 : 320;
+    w.backgroundImage = createSnowOverlay(canvasWidth, canvasHeight);
+  }
 
   if (family === "small") {
     buildSmallWidget(w, data);
